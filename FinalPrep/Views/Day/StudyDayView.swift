@@ -31,10 +31,13 @@ struct StudyDayView: View {
                     }
                 }
                 .transition(.opacity)
-                PhaseCompletionBar(dayID: day.id, key: phase.rawValue, title: phase.title,
-                                   isLast: phase == .errorLog,
+                // Capture the phase on screen now: marking it done changes `firstOpenPhase`
+                // before `advance` runs, which would otherwise skip a phase.
+                let current = phase
+                PhaseCompletionBar(dayID: day.id, key: current.rawValue, title: current.title,
+                                   isLast: current == .errorLog,
                                    dayComplete: store.progress(for: day) >= 1) {
-                    if let index = StudyPhase.allCases.firstIndex(of: phase), index + 1 < StudyPhase.allCases.count {
+                    if let index = StudyPhase.allCases.firstIndex(of: current), index + 1 < StudyPhase.allCases.count {
                         withAnimation(.easeInOut(duration: 0.2)) { selected = StudyPhase.allCases[index + 1] }
                     }
                 }
@@ -69,11 +72,24 @@ struct PhaseStepper: View {
     let select: (String) -> Void
 
     var body: some View {
+        // Full titles when they fit; on narrow widths (iPad mini, sidebar open) only the
+        // selected step keeps its title and the others collapse to their circles.
+        ViewThatFits(in: .horizontal) {
+            steps(compact: false)
+            steps(compact: true)
+        }
+        .background(Theme.surface, in: RoundedRectangle(cornerRadius: Theme.corner))
+        .overlay(RoundedRectangle(cornerRadius: Theme.corner).strokeBorder(Theme.rule, lineWidth: 1))
+        .clipShape(RoundedRectangle(cornerRadius: Theme.corner))
+    }
+
+    private func steps(compact: Bool) -> some View {
         HStack(spacing: 0) {
             ForEach(Array(phases.enumerated()), id: \.element.id) { index, step in
                 let done = store.isComplete(step.id, on: dayID)
                 let unlocked = index == 0 || done || store.isComplete(phases[index - 1].id, on: dayID)
                 let isSelected = step.id == selected
+                let showTitle = !compact || isSelected
                 Button {
                     select(step.id)
                 } label: {
@@ -93,17 +109,17 @@ struct PhaseStepper: View {
                             }
                         }
                         .frame(width: 30, height: 30)
-                        VStack(alignment: .leading, spacing: 0) {
+                        if showTitle {
                             Text(step.title)
                                 .font(.subheadline.weight(isSelected ? .bold : .medium))
                                 .foregroundStyle(unlocked ? Color.primary : Theme.mutedInk)
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.8)
+                            Spacer(minLength: 0)
                         }
-                        Spacer(minLength: 0)
                     }
                     .padding(.horizontal, 12)
-                    .frame(maxWidth: .infinity, minHeight: 56)
+                    .frame(maxWidth: showTitle ? .infinity : nil, minHeight: 56)
                     .background(alignment: .bottom) {
                         Rectangle()
                             .fill(isSelected ? Theme.accent : Color.clear)
@@ -117,9 +133,6 @@ struct PhaseStepper: View {
                 .accessibilityAddTraits(isSelected ? .isSelected : [])
             }
         }
-        .background(Theme.surface, in: RoundedRectangle(cornerRadius: Theme.corner))
-        .overlay(RoundedRectangle(cornerRadius: Theme.corner).strokeBorder(Theme.rule, lineWidth: 1))
-        .clipShape(RoundedRectangle(cornerRadius: Theme.corner))
     }
 }
 

@@ -39,11 +39,14 @@ struct MockFinalView: View {
                     case .nightBefore: NightBeforeChecklist()
                     }
                 }
-                if step != .build {
-                    PhaseCompletionBar(dayID: day.id, key: step.rawValue, title: step.title,
-                                       isLast: step == .nightBefore,
+                // Capture the step on screen now: marking it done changes `firstOpenStep`
+                // before `advance` runs, which would otherwise skip a step.
+                let current = step
+                if current != .build {
+                    PhaseCompletionBar(dayID: day.id, key: current.rawValue, title: current.title,
+                                       isLast: current == .nightBefore,
                                        dayComplete: store.progress(for: day) >= 1) {
-                        if let index = MockStep.allCases.firstIndex(of: step), index + 1 < MockStep.allCases.count {
+                        if let index = MockStep.allCases.firstIndex(of: current), index + 1 < MockStep.allCases.count {
                             go(to: MockStep.allCases[index + 1])
                         }
                     }
