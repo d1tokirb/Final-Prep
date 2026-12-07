@@ -106,7 +106,7 @@ struct ErrorEntryEditor: View {
         _showSketch = State(initialValue: value.hasSketch)
     }
 
-    private var isSaved: Bool { store.errorEntry(forAttempt: ref.id) != nil }
+    private var isSaved: Bool { store.errorEntry(forAttempt: entry.attemptID) != nil }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {

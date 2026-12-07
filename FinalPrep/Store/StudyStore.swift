@@ -314,8 +314,14 @@ final class StudyStore {
 
     // MARK: - Mock final
 
+    struct TopicPick: Identifiable {
+        let topic: String
+        let key: String
+        var id: String { key }
+    }
+
     struct MockPlan {
-        var topicPicks: [(topic: String, key: String)]
+        var topicPicks: [TopicPick]
         var stillMissed: [String]
         var calculator: [String]
 
@@ -324,9 +330,9 @@ final class StudyStore {
 
     func mockPlan(seed: UInt64) -> MockPlan {
         var rng = SeededGenerator(seed: seed)
-        var picks: [(topic: String, key: String)] = []
+        var picks: [TopicPick] = []
         for topic in ProblemCatalog.mockTopics {
-            if let key = topic.items.randomElement(using: &rng) { picks.append((topic.name, key)) }
+            if let key = topic.items.randomElement(using: &rng) { picks.append(TopicPick(topic: topic.name, key: key)) }
         }
         let chosen = Set(picks.map(\.key))
         let missed = outstandingMisses(beforeDayIndex: Schedule.index(of: Schedule.mockDayID))

@@ -104,7 +104,7 @@ private struct MockBuilder: View {
 
                 section(title: "One part of every topic", count: plan.topicPicks.count) {
                     LazyVGrid(columns: [GridItem(.adaptive(minimum: 220), spacing: 10)], alignment: .leading, spacing: 10) {
-                        ForEach(plan.topicPicks, id: \.key) { pick in
+                        ForEach(plan.topicPicks) { pick in
                             HStack(spacing: 10) {
                                 ProblemBadge(key: pick.key, size: 15)
                                 Text(pick.topic).font(.subheadline)
