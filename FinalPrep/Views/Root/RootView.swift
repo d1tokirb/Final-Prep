@@ -65,12 +65,12 @@ private struct Sidebar: View {
         List(selection: $selection) {
             Section {
                 Label("Overview", systemImage: "circle.dashed.inset.filled")
-                    .tag(Optional(Destination.overview))
+                    .tag(Destination.overview)
             }
             Section("Plan") {
                 ForEach(Schedule.days) { day in
                     DaySidebarRow(day: day)
-                        .tag(Optional(Destination.day(day.id)))
+                        .tag(Destination.day(day.id))
                 }
             }
             Section("Reference") {
@@ -85,14 +85,14 @@ private struct Sidebar: View {
                 } icon: {
                     Image(systemName: "book.pages")
                 }
-                .tag(Optional(Destination.errorLog))
-                Label("Toolkit", systemImage: "rectangle.on.rectangle.angled").tag(Optional(Destination.toolkit))
-                Label("Point Traps", systemImage: "exclamationmark.triangle").tag(Optional(Destination.traps))
-                Label("Calculator 44–46", systemImage: "function").tag(Optional(Destination.calculator))
-                Label("Exam Day", systemImage: "flag.checkered").tag(Optional(Destination.examDay))
+                .tag(Destination.errorLog)
+                Label("Toolkit", systemImage: "rectangle.on.rectangle.angled").tag(Destination.toolkit)
+                Label("Point Traps", systemImage: "exclamationmark.triangle").tag(Destination.traps)
+                Label("Calculator 44–46", systemImage: "function").tag(Destination.calculator)
+                Label("Exam Day", systemImage: "flag.checkered").tag(Destination.examDay)
             }
             Section {
-                Label("Settings", systemImage: "gearshape").tag(Optional(Destination.settings))
+                Label("Settings", systemImage: "gearshape").tag(Destination.settings)
             }
         }
         .listStyle(.sidebar)

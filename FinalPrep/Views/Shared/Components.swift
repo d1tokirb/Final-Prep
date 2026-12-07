@@ -181,25 +181,44 @@ struct PhaseTimerView: View {
         TimelineView(.periodic(from: .now, by: running ? 0.5 : 60)) { context in
             let elapsed = store.elapsed(dayID: dayID, key: key, at: context.date)
             let remaining = duration - elapsed
-            HStack(spacing: 18) {
-                ProgressRing(progress: duration > 0 ? elapsed / duration : 0, lineWidth: 6,
-                             tint: remaining < 0 ? Theme.color(.shaky) : Theme.accent)
-                    .frame(width: 54, height: 54)
-                VStack(alignment: .leading, spacing: 0) {
-                    Text(label).eyebrowStyle()
-                    Text(remaining >= 0 ? Self.format(remaining) : "+" + Self.format(-remaining))
-                        .font(Theme.timerFont)
-                        .foregroundStyle(remaining < 0 ? Theme.color(.shaky) : .primary)
-                        .contentTransition(.numericText())
-                    Text(remaining < 0 ? "Over time" : "of \(minutes) min")
-                        .font(.caption)
-                        .foregroundStyle(Theme.mutedInk)
+            // One row when it fits; on narrow widths (iPad mini portrait, sidebar open,
+            // Split View) the buttons move under the time instead of squeezing it.
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 18) {
+                    readout(elapsed: elapsed, remaining: remaining)
+                    Spacer(minLength: 8)
+                    controls(running: running, remaining: remaining)
                 }
-                Spacer(minLength: 8)
-                controls(running: running, remaining: remaining)
+                VStack(alignment: .leading, spacing: 14) {
+                    readout(elapsed: elapsed, remaining: remaining)
+                    controls(running: running, remaining: remaining)
+                }
             }
         }
         .sheetSurface(padding: 16)
+    }
+
+    @ViewBuilder
+    private func readout(elapsed: Double, remaining: Double) -> some View {
+        HStack(spacing: 18) {
+            ProgressRing(progress: duration > 0 ? elapsed / duration : 0, lineWidth: 6,
+                         tint: remaining < 0 ? Theme.color(.shaky) : Theme.accent)
+                .frame(width: 54, height: 54)
+            VStack(alignment: .leading, spacing: 0) {
+                Text(label).eyebrowStyle()
+                    .lineLimit(1)
+                Text(remaining >= 0 ? Self.format(remaining) : "+" + Self.format(-remaining))
+                    .font(Theme.timerFont)
+                    .foregroundStyle(remaining < 0 ? Theme.color(.shaky) : .primary)
+                    .contentTransition(.numericText())
+                    .lineLimit(1)
+                Text(remaining < 0 ? "Over time" : "of \(minutes) min")
+                    .font(.caption)
+                    .foregroundStyle(Theme.mutedInk)
+                    .lineLimit(1)
+            }
+            .fixedSize()
+        }
     }
 
     @ViewBuilder
@@ -210,6 +229,7 @@ struct PhaseTimerView: View {
             } label: {
                 Label(running ? "Pause" : (store.elapsed(dayID: dayID, key: key) > 0 ? "Resume" : "Start"),
                       systemImage: running ? "pause.fill" : "play.fill")
+                    .lineLimit(1)
                     .frame(minWidth: 110, minHeight: Theme.minTap)
             }
             .buttonStyle(.borderedProminent)
@@ -218,6 +238,7 @@ struct PhaseTimerView: View {
                 store.skipTimer(dayID: dayID, key: key, duration: duration)
             } label: {
                 Label("Skip", systemImage: "forward.end.fill")
+                    .lineLimit(1)
                     .frame(minHeight: Theme.minTap)
             }
             .buttonStyle(.bordered)
