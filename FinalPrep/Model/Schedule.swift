@@ -214,7 +214,7 @@ enum ProblemCatalog {
 
     /// Topic areas the mock final draws one item from. Calculator problems are handled separately.
     static let mockTopics: [(name: String, items: [String])] = [
-        ("Real solutions", letters("k").map { "1\($0)" }),
+        ("Real solutions", ProblemCatalog.letters("k").map { "1\($0)" }),
         ("Complex solutions", ["2a", "2b", "2c"]),
         ("Inequalities", ["3a", "3b", "3c", "3d"]),
         ("Lines", ["4a", "4b"]),

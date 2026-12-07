@@ -222,12 +222,12 @@ enum Reference {
         var power = 1
         for n in 1...10 {
             power *= 2
-            cards.append(Flashcard(front: "2\(superscript(n))", back: "\(power)", topic: "Powers of 2"))
+            cards.append(Flashcard(front: "2\(Reference.superscript(n))", back: "\(power)", topic: "Powers of 2"))
         }
         power = 1
         for n in 1...5 {
             power *= 3
-            cards.append(Flashcard(front: "3\(superscript(n))", back: "\(power)", topic: "Powers of 3"))
+            cards.append(Flashcard(front: "3\(Reference.superscript(n))", back: "\(power)", topic: "Powers of 3"))
         }
         cards.append(Flashcard(front: "5³", back: "125", topic: "Powers"))
         cards += [
