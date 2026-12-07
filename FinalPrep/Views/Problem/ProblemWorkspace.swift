@@ -32,7 +32,7 @@ struct ProblemWorkspace: View {
         .background(Theme.backdrop)
         .navigationTitle(problem.title)
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar { toolbar }
+        .toolbar { toolbarItems }
         .sheet(isPresented: $showKey) {
             AnswerKeySheet(problem: ref.problem)
         }
@@ -106,33 +106,44 @@ struct ProblemWorkspace: View {
         }
     }
 
-    @ViewBuilder
+    /// Full labels when there is room, icons in narrow portrait layouts.
     private var gateButtons: some View {
-        if attempt.doneAttempting {
-            Button {
-                showKey = true
-            } label: {
-                Label("Check against key", systemImage: "key.fill")
-                    .frame(minHeight: 40)
-            }
-            .buttonStyle(.borderedProminent)
-        } else {
-            Button {
-                store.updateAttempt(ref) { $0.doneAttempting = true }
-            } label: {
-                Label("Done attempting", systemImage: "hand.raised.fill")
-                    .frame(minHeight: 40)
-            }
-            .buttonStyle(.borderedProminent)
-
-            Button {} label: {
-                Label("Check against key", systemImage: "lock.fill")
-                    .frame(minHeight: 40)
-            }
-            .buttonStyle(.bordered)
-            .disabled(true)
-            .accessibilityHint("Available after you tap Done attempting")
+        ViewThatFits(in: .horizontal) {
+            gateButtonRow.labelStyle(.titleAndIcon)
+            gateButtonRow.labelStyle(.iconOnly)
         }
+    }
+
+    @ViewBuilder
+    private var gateButtonRow: some View {
+        HStack(spacing: 8) {
+            if attempt.doneAttempting {
+                Button {
+                    showKey = true
+                } label: {
+                    Label("Check against key", systemImage: "key.fill")
+                        .frame(minWidth: 44, minHeight: 40)
+                }
+                .buttonStyle(.borderedProminent)
+            } else {
+                Button {
+                    store.updateAttempt(ref) { $0.doneAttempting = true }
+                } label: {
+                    Label("Done attempting", systemImage: "hand.raised.fill")
+                        .frame(minWidth: 44, minHeight: 40)
+                }
+                .buttonStyle(.borderedProminent)
+
+                Button {} label: {
+                    Label("Check against key", systemImage: "lock.fill")
+                        .frame(minWidth: 44, minHeight: 40)
+                }
+                .buttonStyle(.bordered)
+                .disabled(true)
+                .accessibilityHint("Available after you tap Done attempting")
+            }
+        }
+        .fixedSize()
     }
 
     // MARK: Notes
@@ -171,7 +182,7 @@ struct ProblemWorkspace: View {
     // MARK: Toolbar
 
     @ToolbarContentBuilder
-    private var toolbar: some ToolbarContent {
+    private var toolbarItems: some ToolbarContent {
         ToolbarItemGroup(placement: .topBarTrailing) {
             Button {
                 withAnimation(.easeInOut(duration: 0.25)) { showSheetPane.toggle() }
