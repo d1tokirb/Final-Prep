@@ -175,7 +175,9 @@ struct DayState: Codable, Equatable {
 
 struct AppSettings: Codable, Equatable {
     var pencilOnly: Bool
+    var highlightToday = true
 
+    /// The Simulator has no Apple Pencil, so it defaults to accepting any input.
     static var platformDefault: AppSettings {
         #if targetEnvironment(simulator)
         AppSettings(pencilOnly: false)

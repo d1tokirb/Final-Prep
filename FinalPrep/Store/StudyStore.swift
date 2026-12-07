@@ -97,6 +97,14 @@ final class StudyStore {
         }
     }
 
+    var highlightToday: Bool {
+        get { data.settings.highlightToday }
+        set {
+            data.settings.highlightToday = newValue
+            scheduleSave()
+        }
+    }
+
     func resetAllProgress() {
         activeTimer = nil
         let settings = data.settings
